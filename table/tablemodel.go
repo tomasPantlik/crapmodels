@@ -739,8 +739,8 @@ func (m TableModel) GetContent() [][]string {
 }
 
 // GetFilteredContent() vrátí obsah, pokud je nastavený filtr, tak filtrovaný
-func (m TableModel) GetFilteredContent() [][]string {
-	return m.filteredContent
+func (m TableModel) GetFilteredSortedContent() [][]string {
+	return m.sortedContent
 }
 
 // SetSize() nastaví velikost okna
