@@ -59,7 +59,7 @@ type CheckboxModel struct {
 // NewCheckboxModel() je funkce pro vytvoření nového CheckboxModelu
 // Nastavuje některé výchozí vlastnosti jako barvy a vzhled
 // Pro nastavení vlastností modelu použít jako parametry funkce WithTitle a další
-func NewCheckboxModel(options ...func(*CheckboxModel)) CheckboxModel {
+func NewCheckboxModel(options ...Option) CheckboxModel {
 	m := CheckboxModel{
 		symbols:       DefaultSymbols,
 		titleStyle:    lipgloss.NewStyle(),
@@ -73,8 +73,10 @@ func NewCheckboxModel(options ...func(*CheckboxModel)) CheckboxModel {
 	return m
 }
 
+type Option func(*CheckboxModel)
+
 // WithTitleColors() nastaví barvy popisku
-func WithTitleColors(fg, bg lipgloss.Color) func(*CheckboxModel) {
+func WithTitleColors(fg, bg lipgloss.Color) Option {
 	return func(cm *CheckboxModel) {
 		cm.titleStyle = lipgloss.NewStyle().
 			Foreground(fg).
@@ -83,7 +85,7 @@ func WithTitleColors(fg, bg lipgloss.Color) func(*CheckboxModel) {
 }
 
 // WithTitleColors() nastaví barvy checkboxu
-func WithCheckboxColors(fg, bg lipgloss.Color) func(*CheckboxModel) {
+func WithCheckboxColors(fg, bg lipgloss.Color) Option {
 	return func(cm *CheckboxModel) {
 		cm.checkboxStyle = lipgloss.NewStyle().
 			Foreground(fg).
@@ -94,21 +96,21 @@ func WithCheckboxColors(fg, bg lipgloss.Color) func(*CheckboxModel) {
 // WithKeys() definuje vlastní klávesové zkratky modelu
 // Jako argument předat typ Keys
 // Pokud není použito, model použije výchozí klávesy definované v DefaultKeys
-func WithKeys(keys Keys) func(*CheckboxModel) {
+func WithKeys(keys Keys) Option {
 	return func(tm *CheckboxModel) {
 		tm.keys = keys
 	}
 }
 
 // WithTitle() definuje popisek checkboxu
-func WithTitle(title string) func(*CheckboxModel) {
+func WithTitle(title string) Option {
 	return func(wm *CheckboxModel) {
 		wm.title = title
 	}
 }
 
 // WithSymbols() definuje symboly pro zobrazení checkboxu
-func WithSymbols(s Symbols) func(*CheckboxModel) {
+func WithSymbols(s Symbols) Option {
 	return func(wm *CheckboxModel) {
 		wm.symbols = s
 	}

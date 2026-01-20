@@ -86,7 +86,7 @@ type QuitModel struct {
 // NewQuitModel() je funkce pro vytvoření nového QuitModelu
 // Nastavuje některé výchozí vlastnosti jako texty a barvy
 // Pro nastavení vlastností modelu použít jako parametry funkce WithKeys a další
-func NewQuitModel(options ...func(*QuitModel)) QuitModel {
+func NewQuitModel(options ...Option) QuitModel {
 	qm := QuitModel{
 		selectedButton: 0,
 		keys:           DefaultKeys,
@@ -120,10 +120,12 @@ func NewQuitModel(options ...func(*QuitModel)) QuitModel {
 	return qm
 }
 
+type Option func(*QuitModel)
+
 // WithKeys() definuje vlastní klávesové zkratky modelu
 // Jako argument předat typ Keys
 // Pokud není použito, model použije výchozí klávesy definované v DefaultKeys
-func WithKeys(keys Keys) func(*QuitModel) {
+func WithKeys(keys Keys) Option {
 	return func(qm *QuitModel) {
 		qm.keys = keys
 	}
@@ -131,7 +133,7 @@ func WithKeys(keys Keys) func(*QuitModel) {
 
 // WithQuestion() definuje vlastní text zobrazený nad tlačítky
 // Pokud není použito, použije se DefaultQuestion
-func WithQuestion(question string) func(*QuitModel) {
+func WithQuestion(question string) Option {
 	return func(qm *QuitModel) {
 		qm.questionStr = question
 	}
@@ -139,7 +141,7 @@ func WithQuestion(question string) func(*QuitModel) {
 
 // WithYesNoStr() definuje vlastní texty pro tlačítka
 // Pokud není použito, použije se DefaultYes a DefaultNo
-func WithYesNoStr(yes, no string) func(*QuitModel) {
+func WithYesNoStr(yes, no string) Option {
 	return func(qm *QuitModel) {
 		qm.yesStr, qm.noStr = yes, no
 	}
@@ -147,14 +149,14 @@ func WithYesNoStr(yes, no string) func(*QuitModel) {
 
 // WithBorderType() definuje typ okraje (lipgloss.Border) okna
 // Pokud není použito, použije se lipgloss.RoundedBorder()
-func WithBorderType(borderStyle lipgloss.Border) func(*QuitModel) {
+func WithBorderType(borderStyle lipgloss.Border) Option {
 	return func(qm *QuitModel) {
 		qm.borderStyle = qm.borderStyle.BorderStyle(borderStyle).Bold(true)
 	}
 }
 
 // WithBorderColors() definuje barvu popředí a pozadí okraje okna
-func WithBorderColors(fg, bg lipgloss.Color) func(*QuitModel) {
+func WithBorderColors(fg, bg lipgloss.Color) Option {
 	return func(qm *QuitModel) {
 		qm.borderBg = bg
 		qm.borderFg = fg
@@ -162,7 +164,7 @@ func WithBorderColors(fg, bg lipgloss.Color) func(*QuitModel) {
 }
 
 // WithWindowColors() definuje barvu popředí a pozadí okna
-func WithWindowColors(fg, bg lipgloss.Color) func(*QuitModel) {
+func WithWindowColors(fg, bg lipgloss.Color) Option {
 	return func(qm *QuitModel) {
 		qm.windowStyle = qm.windowStyle.
 			Foreground(fg).Background(bg).Bold(true)
@@ -171,7 +173,7 @@ func WithWindowColors(fg, bg lipgloss.Color) func(*QuitModel) {
 
 // WithUnselectedButtonColors() definuje barvu popředí a pozadí tlačítka, které
 // není vybráno
-func WithUnselectedButtonColors(fg, bg lipgloss.Color) func(*QuitModel) {
+func WithUnselectedButtonColors(fg, bg lipgloss.Color) Option {
 	return func(qm *QuitModel) {
 		qm.unselectedButtonStyle = qm.windowStyle.
 			Foreground(fg).Background(bg).
@@ -183,7 +185,7 @@ func WithUnselectedButtonColors(fg, bg lipgloss.Color) func(*QuitModel) {
 
 // WithUnselectedButtonColors() definuje barvu popředí a pozadí tlačítka, které
 // je vybráno
-func WithSelectedButtonColors(fg, bg lipgloss.Color) func(*QuitModel) {
+func WithSelectedButtonColors(fg, bg lipgloss.Color) Option {
 	return func(qm *QuitModel) {
 		qm.selectedButtonStyle = qm.windowStyle.
 			Foreground(fg).Background(bg).
@@ -196,7 +198,7 @@ func WithSelectedButtonColors(fg, bg lipgloss.Color) func(*QuitModel) {
 
 // WithWhiteSpaceColor() definuje barvu pozadí za oknem
 // Používá se lipgloss.Place(.., lipgloss.WithWhitespaceBackground(bg))
-func WithWhiteSpaceColor(bg lipgloss.Color) func(*QuitModel) {
+func WithWhiteSpaceColor(bg lipgloss.Color) Option {
 	return func(qm *QuitModel) {
 		qm.whiteSpaceBg = bg
 	}

@@ -99,7 +99,7 @@ type TextModel struct {
 // NewTextModel() je funkce pro vytvoření nového TextModelu
 // Nastavuje některé výchozí vlastnosti jako barvy a vzhled
 // Pro nastavení vlastností modelu použít jako parametry funkce WithKeys a další
-func NewTextModel(options ...func(*TextModel)) TextModel {
+func NewTextModel(options ...Option) TextModel {
 	m := TextModel{
 		defaultStyle:        lipgloss.NewStyle(),
 		borderType:          lipgloss.RoundedBorder(),
@@ -121,12 +121,14 @@ func NewTextModel(options ...func(*TextModel)) TextModel {
 	return m
 }
 
+type Option func(*TextModel)
+
 // TODO: barvy pro procenta
 
 // WithKeys() definuje vlastní klávesové zkratky modelu
 // Jako argument předat typ Keys
 // Pokud není použito, model použije výchozí klávesy definované v DefaultKeys
-func WithKeys(keys Keys) func(*TextModel) {
+func WithKeys(keys Keys) Option {
 	return func(tm *TextModel) {
 		tm.keys = keys
 	}
@@ -134,14 +136,14 @@ func WithKeys(keys Keys) func(*TextModel) {
 
 // WithTitle() definuje titulek okna
 // Pokud není použito nebo je titulek == "", tak se nezobrazuje
-func WithTitle(title string) func(*TextModel) {
+func WithTitle(title string) Option {
 	return func(tm *TextModel) {
 		tm.title = title
 	}
 }
 
 // WithContent() nastaví obsah
-func WithContent(content ...string) func(*TextModel) {
+func WithContent(content ...string) Option {
 	return func(tm *TextModel) {
 		tm.content = content
 	}
@@ -149,7 +151,7 @@ func WithContent(content ...string) func(*TextModel) {
 
 // WithBorderType() nastaví styl okraje okna
 // Pokud není použito, je nastaven výchozí styl lipgloss.RoundedBorder()
-func WithBorderType(borderStyle lipgloss.Border) func(*TextModel) {
+func WithBorderType(borderStyle lipgloss.Border) Option {
 	return func(tm *TextModel) {
 		tm.borderType = borderStyle
 	}
@@ -157,7 +159,7 @@ func WithBorderType(borderStyle lipgloss.Border) func(*TextModel) {
 
 // WithDefaultColors() nastaví výchozí barvy pro vše
 // !přepíše již nastavené barvy! např. WithTitleColors - předávat jako první argument
-func WithDefaultColors(fg, bg lipgloss.Color) func(*TextModel) {
+func WithDefaultColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TextModel) {
 		tm.defaultStyle = tm.defaultStyle.
 			Foreground(fg).Background(bg)
@@ -181,7 +183,7 @@ func WithDefaultColors(fg, bg lipgloss.Color) func(*TextModel) {
 }
 
 // WithTitleColors() nastaví barvu titulku (a procent)
-func WithTitleColors(fg, bg lipgloss.Color) func(*TextModel) {
+func WithTitleColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TextModel) {
 		tm.titleStyle = tm.defaultStyle.
 			Foreground(fg).Background(bg).
@@ -192,7 +194,7 @@ func WithTitleColors(fg, bg lipgloss.Color) func(*TextModel) {
 // WithBorderColors() nastaví barvy okraje
 // Nastavuje i barvy scrollbaru, pokud je potřeba nastavit vlastní scrollbar barvy,
 // tak prva nastavit WithBorderColors() a pak až WithScrollBarColors()
-func WithBorderColors(fg, bg lipgloss.Color) func(*TextModel) {
+func WithBorderColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TextModel) {
 		tm.borderStyle = tm.defaultStyle.
 			Foreground(fg).Background(bg).
@@ -207,7 +209,7 @@ func WithBorderColors(fg, bg lipgloss.Color) func(*TextModel) {
 }
 
 // WithScrollBarColors() nastaví barvy scrollbaru
-func WithScrollBarColors(bar, space lipgloss.Color) func(*TextModel) {
+func WithScrollBarColors(bar, space lipgloss.Color) Option {
 	return func(tm *TextModel) {
 		tm.scrollBarStyleBar = tm.defaultStyle.
 			Foreground(bar).
@@ -219,7 +221,7 @@ func WithScrollBarColors(bar, space lipgloss.Color) func(*TextModel) {
 }
 
 // WithLinesColors() nastaví bavy textu
-func WithLinesColors(fg, bg lipgloss.Color) func(*TextModel) {
+func WithLinesColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TextModel) {
 		tm.linesStyle = tm.defaultStyle.
 			Foreground(fg).Background(bg)
@@ -227,7 +229,7 @@ func WithLinesColors(fg, bg lipgloss.Color) func(*TextModel) {
 }
 
 // WithSelectedLineColors() nastaví barvy vybraného řádku
-func WithSelectedLineColors(fg, bg lipgloss.Color) func(*TextModel) {
+func WithSelectedLineColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TextModel) {
 		tm.selectedLineStyle = tm.defaultStyle.
 			Foreground(fg).Background(bg).

@@ -135,12 +135,14 @@ type TableModel struct {
 	linesStyle          lipgloss.Style
 	selectedLineStyle   lipgloss.Style
 	filterStyle         lipgloss.Style
+
+	uniqueIDs bool
 }
 
 // NewTableModel() je funkce pro vytvoření nového TableModelu
 // Nastavuje některé výchozí vlastnosti jako barvy a vzhled
 // Pro nastavení vlastností modelu použít jako parametry funkce WithKeys a další
-func NewTableModel(options ...func(*TableModel)) TableModel {
+func NewTableModel(options ...Option) TableModel {
 	m := TableModel{
 		keys:                DefaultKeys,
 		borderType:          lipgloss.RoundedBorder(),
@@ -183,12 +185,14 @@ func NewTableModel(options ...func(*TableModel)) TableModel {
 	return m
 }
 
+type Option func(*TableModel)
+
 // TODO: barvy pro procenta
 
 // WithKeys() definuje vlastní klávesové zkratky modelu
 // Jako argument předat typ Keys
 // Pokud není použito, model použije výchozí klávesy definované v DefaultKeys
-func WithKeys(keys Keys) func(*TableModel) {
+func WithKeys(keys Keys) Option {
 	return func(tm *TableModel) {
 		tm.keys = keys
 	}
@@ -196,21 +200,21 @@ func WithKeys(keys Keys) func(*TableModel) {
 
 // WithTitle() definuje titulek okna
 // Pokud není použito nebo je titulek == "", tak se nezobrazuje
-func WithTitle(title string) func(*TableModel) {
+func WithTitle(title string) Option {
 	return func(tm *TableModel) {
 		tm.title = title
 	}
 }
 
 // WithHeaders() nastaví headers tabulky
-func WithHeaders(headers ...string) func(*TableModel) {
+func WithHeaders(headers ...string) Option {
 	return func(tm *TableModel) {
 		tm.headers = headers
 	}
 }
 
 // WithContent() nastaví obsah tabulky
-func WithContent(content ...[]string) func(*TableModel) {
+func WithContent(content ...[]string) Option {
 	return func(tm *TableModel) {
 		tm.content = content
 		tm.filteredContent = content
@@ -220,7 +224,7 @@ func WithContent(content ...[]string) func(*TableModel) {
 // WithColSizes() nastaví šířku sloupečků
 // Počet hodnot musí být stejný jako počet sloupečků
 // Pokud je velikost == 0, tak je použita automatická velikost
-func WithColSizes(s ...int) func(*TableModel) {
+func WithColSizes(s ...int) Option {
 	return func(tm *TableModel) {
 		tm.colSizes = s
 	}
@@ -228,14 +232,14 @@ func WithColSizes(s ...int) func(*TableModel) {
 
 // WithBorderType() nastaví typ okraje okna
 // Pokud není použito, je nastaven výchozí styl lipgloss.RoundedBorder()
-func WithBorderType(borderStyle lipgloss.Border) func(*TableModel) {
+func WithBorderType(borderStyle lipgloss.Border) Option {
 	return func(tm *TableModel) {
 		tm.borderType = borderStyle
 	}
 }
 
 // WithTitleColors() nastaví barvu titulku (a procent)
-func WithTitleColors(fg, bg lipgloss.Color) func(*TableModel) {
+func WithTitleColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TableModel) {
 		tm.titleStyle = lipgloss.NewStyle().
 			Foreground(fg).Background(bg).
@@ -244,7 +248,7 @@ func WithTitleColors(fg, bg lipgloss.Color) func(*TableModel) {
 }
 
 // WithHeadersColors() nastaví barvu headerů
-func WithHeadersColors(fg, bg lipgloss.Color) func(*TableModel) {
+func WithHeadersColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TableModel) {
 		tm.headerStyle = lipgloss.NewStyle().
 			Foreground(fg).Background(bg).
@@ -255,7 +259,7 @@ func WithHeadersColors(fg, bg lipgloss.Color) func(*TableModel) {
 // WithBorderColors() nastaví barvy okraje
 // Nastavuje i barvy scrollbaru, pokud je potřeba nastavit vlastní scrollbar barvy,
 // tak prva nastavit WithBorderColors() a pak až WithScrollBarColors()
-func WithBorderColors(fg, bg lipgloss.Color) func(*TableModel) {
+func WithBorderColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TableModel) {
 		tm.borderStyle = lipgloss.NewStyle().
 			Foreground(fg).Background(bg).
@@ -270,7 +274,7 @@ func WithBorderColors(fg, bg lipgloss.Color) func(*TableModel) {
 }
 
 // WithScrollBarColors() nastaví barvy scrollbaru
-func WithScrollBarColors(bar, space lipgloss.Color) func(*TableModel) {
+func WithScrollBarColors(bar, space lipgloss.Color) Option {
 	return func(tm *TableModel) {
 		tm.scrollBarStyleBar = lipgloss.NewStyle().
 			Foreground(bar).
@@ -282,7 +286,7 @@ func WithScrollBarColors(bar, space lipgloss.Color) func(*TableModel) {
 }
 
 // WithLinesColors() nastaví bavy řádků
-func WithLinesColors(fg, bg lipgloss.Color) func(*TableModel) {
+func WithLinesColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TableModel) {
 		tm.linesStyle = lipgloss.NewStyle().
 			Foreground(fg).Background(bg)
@@ -290,7 +294,7 @@ func WithLinesColors(fg, bg lipgloss.Color) func(*TableModel) {
 }
 
 // WithSelectedLineColors() nastaví barvy vybraného řádku
-func WithSelectedLineColors(fg, bg lipgloss.Color) func(*TableModel) {
+func WithSelectedLineColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TableModel) {
 		tm.selectedLineStyle = lipgloss.NewStyle().
 			Foreground(fg).Background(bg).
@@ -299,7 +303,7 @@ func WithSelectedLineColors(fg, bg lipgloss.Color) func(*TableModel) {
 }
 
 // WithFilterColors() nastaví barvy pro filtr
-func WithFilterColors(fg, bg lipgloss.Color) func(*TableModel) {
+func WithFilterColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TableModel) {
 		tm.filterStyle = lipgloss.NewStyle().
 			Foreground(fg).Background(bg).
@@ -309,9 +313,17 @@ func WithFilterColors(fg, bg lipgloss.Color) func(*TableModel) {
 
 // WithFilterColums() nastaví, podle kterých sloupečků se má filtrovat obsah pomocí SetFilter()
 // Pokud není nastaveno, filtruje podle všech sloupečků
-func WithFilterColums(cols ...int) func(*TableModel) {
+func WithFilterColums(cols ...int) Option {
 	return func(tm *TableModel) {
 		tm.filterColums = cols
+	}
+}
+
+// WithUniqueID() určuje, že poslední hodnota v každém řádku je unikátní ID (např. z DB),
+// která se nezobrazuje, ale slouží k identifikaci řádku
+func WithUniqueID() Option {
+	return func(tm *TableModel) {
+		tm.uniqueIDs = true
 	}
 }
 
@@ -491,6 +503,10 @@ func (m TableModel) View() string {
 		}
 
 		for i, col := range line {
+			if m.uniqueIDs && i >= len(line)-1 {
+				break
+			}
+
 			if i > 0 && i < len(m.headers) {
 				tl = lipgloss.JoinHorizontal(
 					lipgloss.Left,
@@ -921,6 +937,10 @@ func (m TableModel) computeColSizes() []int {
 
 	for _, line := range m.filteredContent {
 		for colNum, col := range line {
+			if m.uniqueIDs && colNum >= len(line)-1 {
+				break
+			}
+
 			if m.colSizes[colNum] == 0 {
 				l := len([]rune(stripansi.Strip(col)))
 				if colSizes[colNum] < l {

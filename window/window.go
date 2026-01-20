@@ -29,7 +29,7 @@ type WindowModel struct {
 // NewWindowModel() je funkce pro vytvoření nového WindowModelu
 // Nastavuje některé výchozí vlastnosti jako barvy a vzhled
 // Pro nastavení vlastností modelu použít jako parametry funkce WithTitle a další
-func NewWindowModel(options ...func(*WindowModel)) WindowModel {
+func NewWindowModel(options ...Option) WindowModel {
 	m := WindowModel{
 		borderType:   lipgloss.RoundedBorder(),
 		borderStyle:  lipgloss.NewStyle().Bold(true),
@@ -46,16 +46,18 @@ func NewWindowModel(options ...func(*WindowModel)) WindowModel {
 	return m
 }
 
+type Option func(*WindowModel)
+
 // WithTitle() definuje titulek okna
 // Pokud není použito nebo je titulek == "", tak se nezobrazuje
-func WithTitle(title string) func(*WindowModel) {
+func WithTitle(title string) Option {
 	return func(wm *WindowModel) {
 		wm.title = title
 	}
 }
 
 // WithContent() nastaví obsah okna
-func WithContent(content string) func(*WindowModel) {
+func WithContent(content string) Option {
 	return func(wm *WindowModel) {
 		wm.content = content
 	}
@@ -63,14 +65,14 @@ func WithContent(content string) func(*WindowModel) {
 
 // WithBorderType() nastaví typ okraje okna
 // Pokud není použito, je nastaven výchozí styl lipgloss.RoundedBorder()
-func WithBorderType(borderStyle lipgloss.Border) func(*WindowModel) {
+func WithBorderType(borderStyle lipgloss.Border) Option {
 	return func(wm *WindowModel) {
 		wm.borderType = borderStyle
 	}
 }
 
 // WithTitleColors() nastaví barvu titulku okna
-func WithTitleColors(fg, bg lipgloss.Color) func(*WindowModel) {
+func WithTitleColors(fg, bg lipgloss.Color) Option {
 	return func(wm *WindowModel) {
 		wm.titleStyle = lipgloss.NewStyle().
 			Foreground(fg).Background(bg).
@@ -79,7 +81,7 @@ func WithTitleColors(fg, bg lipgloss.Color) func(*WindowModel) {
 }
 
 // WithBorderColors() nastaví barvy okraje
-func WithBorderColors(fg, bg lipgloss.Color) func(*WindowModel) {
+func WithBorderColors(fg, bg lipgloss.Color) Option {
 	return func(wm *WindowModel) {
 		wm.borderStyle = lipgloss.NewStyle().
 			Foreground(fg).Background(bg).
@@ -88,7 +90,7 @@ func WithBorderColors(fg, bg lipgloss.Color) func(*WindowModel) {
 }
 
 // WithContentColors() nastaví barvy obsahu okna
-func WithContentColors(fg, bg lipgloss.Color) func(*WindowModel) {
+func WithContentColors(fg, bg lipgloss.Color) Option {
 	return func(wm *WindowModel) {
 		wm.contentStyle = lipgloss.NewStyle().
 			Foreground(fg).Background(bg).
@@ -97,7 +99,7 @@ func WithContentColors(fg, bg lipgloss.Color) func(*WindowModel) {
 }
 
 // WithContentPosition() nastaví vertikální a horizontální zarovnání obsahu
-func WithContentPosition(vertical, horizontal lipgloss.Position) func(*WindowModel) {
+func WithContentPosition(vertical, horizontal lipgloss.Position) Option {
 	return func(wm *WindowModel) {
 		wm.contentVPos = vertical
 		wm.contentHPos = horizontal
@@ -105,7 +107,7 @@ func WithContentPosition(vertical, horizontal lipgloss.Position) func(*WindowMod
 }
 
 // WithContentPadding() nastaví okraje okna
-func WithContentPadding(p int) func(*WindowModel) {
+func WithContentPadding(p int) Option {
 	return func(wm *WindowModel) {
 		wm.contentPadding = p
 	}

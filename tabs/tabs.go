@@ -50,7 +50,7 @@ type TabsModel struct {
 // NewTabsModel() je funkce pro vytvoření nového TabsModelu
 // Nastavuje některé výchozí vlastnosti jako barvy a vzhled
 // Pro nastavení vlastností modelu použít jako parametry funkce WithKeys a další
-func NewTabsModel(options ...func(*TabsModel)) TabsModel {
+func NewTabsModel(options ...Option) TabsModel {
 	t := TabsModel{
 		keys:       DefaultKeys,
 		borderType: lipgloss.RoundedBorder(),
@@ -71,10 +71,12 @@ func NewTabsModel(options ...func(*TabsModel)) TabsModel {
 	return t
 }
 
+type Option func(*TabsModel)
+
 // WithKeys() definuje vlastní klávesové zkratky modelu
 // Jako argument předat typ Keys
 // Pokud není použito, model použije výchozí klávesy definované v DefaultKeys
-func WithKeys(keys Keys) func(*TabsModel) {
+func WithKeys(keys Keys) Option {
 	return func(tm *TabsModel) {
 		tm.keys = keys
 	}
@@ -82,7 +84,7 @@ func WithKeys(keys Keys) func(*TabsModel) {
 
 // WithTabs() nastaví záložky
 // Pokud je délka textu tabů větší než šířka, zkracuje se jejich text
-func WithTabs(tabs ...string) func(*TabsModel) {
+func WithTabs(tabs ...string) Option {
 	return func(tm *TabsModel) {
 		tm.tabs = tabs
 	}
@@ -90,28 +92,28 @@ func WithTabs(tabs ...string) func(*TabsModel) {
 
 // WithBorderType() nastaví styl okraje záložek
 // Pokud není použito, je nastaven výchozí styl lipgloss.RoundedBorder()
-func WithBorderType(borderStyle lipgloss.Border) func(*TabsModel) {
+func WithBorderType(borderStyle lipgloss.Border) Option {
 	return func(tm *TabsModel) {
 		tm.borderType = borderStyle
 	}
 }
 
 // WithTabColors() nastaví barvu pozadí a popředí pro všechny nevybrané taby
-func WithTabColors(bg, fg lipgloss.Color) func(*TabsModel) {
+func WithTabColors(bg, fg lipgloss.Color) Option {
 	return func(tm *TabsModel) {
 		tm.tabStyle = tm.tabStyle.Background(bg).Foreground(fg)
 	}
 }
 
 // WithSelectedTabColors() nastaví barvu pozadí a popředí pro vybraný tab
-func WithSelectedTabColors(bg, fg lipgloss.Color) func(*TabsModel) {
+func WithSelectedTabColors(bg, fg lipgloss.Color) Option {
 	return func(tm *TabsModel) {
 		tm.selectedTabStyle = tm.selectedTabStyle.Background(bg).Foreground(fg)
 	}
 }
 
 // WithBorderColors() nastaví barvy okraje tabů
-func WithBorderColors(fg, bg lipgloss.Color) func(*TabsModel) {
+func WithBorderColors(fg, bg lipgloss.Color) Option {
 	return func(tm *TabsModel) {
 		tm.borderStyle = tm.borderStyle.
 			Foreground(fg).Background(bg).
